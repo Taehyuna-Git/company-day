@@ -29,7 +29,7 @@ npm run deploy
 
 ## GitHub 자동 연결 설정
 
-- 저장소: `Taehyuna-Git/moawatday`
+- 저장소: `Taehyuna-Git/moawhatday`
 - 기존 Worker: `company-day-kr`
 - 배포 브랜치: `main`
 - 루트 디렉터리: 저장소 루트

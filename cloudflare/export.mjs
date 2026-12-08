@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 const outputRoot=path.resolve('../../outputs');
-const target=path.resolve(outputRoot,process.argv[2]||'moawatday-github');
+const target=path.resolve(outputRoot,process.argv[2]||'moawhatday-github');
 if(path.dirname(target)!==outputRoot)throw new Error('Export must be a direct child of outputs');
 // Never overwrite an earlier export; preserve any user changes in that folder.
 await fs.mkdir(target,{recursive:false});

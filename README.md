@@ -21,7 +21,7 @@ npm start
 
 ## Cloudflare Workers에 GitHub 연결
 
-- 저장소: Taehyuna-Git/moawatday
+- 저장소: Taehyuna-Git/moawhatday
 - 프로젝트 루트: package.json이 있는 위치
 - 빌드 명령: npm run build
 - 배포 명령: npm run deploy
