@@ -34,5 +34,8 @@ await write('api/session.json',JSON.stringify({user:null,providers:{chatgpt:fals
 await write('.nojekyll','');
 await write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}${base}/sitemap.xml\n`);
 await write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+routes.map(route=>`<url><loc>${origin}${base}${route}</loc></url>`).join('')+'</urlset>');
-assert.equal(routes.length,2654);
-console.log('PASS: GitHub Pages build, 2654 pages, subdirectory links, CSS/JS, calendars and anonymous session.');
+// Every built page except 404.html must get a GitHub Pages route.
+const expectedRoutes=(await fs.readdir(source,{recursive:true})).filter(name=>name.endsWith('.html')&&name!=='404.html').length;
+assert.ok(expectedRoutes>2650);
+assert.equal(routes.length,expectedRoutes);
+console.log(`PASS: GitHub Pages build, ${routes.length} pages, subdirectory links, CSS/JS, calendars and anonymous session.`);
