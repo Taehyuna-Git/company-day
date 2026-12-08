@@ -60,7 +60,7 @@ export function AccountContent({panel='account'}:{panel?:'favorites'|'account'})
   }
   if(verificationFlow)return <EmailVerificationResult token={verificationToken}/>;
   if(loading)return <p role="status">로그인 상태를 확인하고 있어요.</p>;
-  if(!client)return <div className="account-content">{accountConfig.siteUrl&&typeof location!=='undefined'&&location.hostname.endsWith('.github.io')?<><p>회원 기능은 새 기업의 날 사이트에서 이용할 수 있어요.</p><a className="oauth" href={accountConfig.siteUrl+'/?account=login'}>새 사이트에서 로그인 ↗</a></>:<p>이메일 로그인과 알림 설정을 준비하고 있습니다.</p>}<p className="notice">기업 검색과 캘린더 추가는 지금 바로 이용할 수 있어요.</p></div>;
+  if(!client)return <div className="account-content">{accountConfig.siteUrl&&typeof location!=='undefined'&&location.hostname.endsWith('.github.io')?<><p>회원 기능은 새 모아왓데이 사이트에서 이용할 수 있어요.</p><a className="oauth" href={accountConfig.siteUrl+'/?account=login'}>새 사이트에서 로그인 ↗</a></>:<p>이메일 로그인과 알림 설정을 준비하고 있습니다.</p>}<p className="notice">기업 검색과 캘린더 추가는 지금 바로 이용할 수 있어요.</p></div>;
   if(user&&!(recovery&&!resetDone))return <ServiceAgreement userId={user.id} allowAccount={panel==='account'}><Settings key={user.id+panel} panel={panel} user={user}/></ServiceAgreement>;
   const changing=Boolean(recovery&&user&&!resetDone);
   return <div className="account-content">
@@ -75,7 +75,7 @@ export function AccountContent({panel='account'}:{panel?:'favorites'|'account'})
     </form>
     {message&&<p role={failure?'alert':'status'} className={failure?'account-error':'account-success'}>{message}</p>}
     <p className="notice">이메일은 계정 인증에 사용됩니다. 기념일·뉴스 알림은 로그인 후 별도로 선택할 수 있어요.</p>
-    <PolicyLinks/><details className="notice"><summary>개인정보 이용 안내</summary><p>기업의 날은 회원 인증을 위해 이메일을, 개인 설정을 위해 닉네임·관심 기업·그룹·알림 수신 주소를 저장합니다. 인증과 데이터 저장에는 Supabase를 사용하며 데이터베이스는 일본 도쿄에 있습니다. 인증 메일은 Gmail 발신 계정을 통해 보냅니다. 기념일·뉴스 메일은 별도 신청 시에만 발송합니다. 계정 삭제 시 개인 설정과 관심 기업도 삭제됩니다.</p></details>
+    <PolicyLinks/><details className="notice"><summary>개인정보 이용 안내</summary><p>모아왓데이는 회원 인증을 위해 이메일을, 개인 설정을 위해 닉네임·관심 기업·그룹·알림 수신 주소를 저장합니다. 인증과 데이터 저장에는 Supabase를 사용하며 데이터베이스는 일본 도쿄에 있습니다. 인증 메일은 Gmail 발신 계정을 통해 보냅니다. 기념일·뉴스 메일은 별도 신청 시에만 발송합니다. 계정 삭제 시 개인 설정과 관심 기업도 삭제됩니다.</p></details>
   </div>;
 }
 function Settings({user,panel}:{user:AccountUser;panel:'favorites'|'account'}){
