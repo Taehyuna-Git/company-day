@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 const outputRoot=path.resolve('../../outputs');
-const target=path.resolve(outputRoot,process.argv[2]||'company-day-github');
+const target=path.resolve(outputRoot,process.argv[2]||'moawatday-github');
 if(path.dirname(target)!==outputRoot)throw new Error('Export must be a direct child of outputs');
 // Never overwrite an earlier export; preserve any user changes in that folder.
 await fs.mkdir(target,{recursive:false});
@@ -20,7 +20,7 @@ Object.assign(manifest.scripts,{
   deploy:'wrangler deploy --config wrangler.cloudflare.json'
 });
 await fs.writeFile(path.join(target,'package.json'),JSON.stringify(manifest,null,2)+'\n');
-await fs.writeFile(path.join(target,'README.md'),`# 기업의 날
+await fs.writeFile(path.join(target,'README.md'),`# 모아왓데이
 
 이 저장소는 실제 기업 검색 웹사이트의 전체 소스입니다. GitHub Code 화면은 이 설명 문서를 표시하며, 실제 웹사이트는 Cloudflare에서 빌드·배포한 주소로 접속합니다.
 

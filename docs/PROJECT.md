@@ -1,4 +1,4 @@
-# 기업의 날 — 프로젝트 안내
+# 모아왓데이 — 프로젝트 안내
 
 ## 위치
 - 프로젝트 루트: `C:/Users/wjdxo/Documents/Codex/2026-11-04/new-chat-2/outputs/company-day-project`

@@ -1,4 +1,4 @@
-# 기업의 날
+# 모아왓데이
 
 기업 검색과 관심 기업 기념일을 관리하는 웹 서비스입니다.
 
@@ -21,7 +21,7 @@ npm start
 
 ## Cloudflare Workers에 GitHub 연결
 
-- 저장소: Taehyuna-Git/company-day
+- 저장소: Taehyuna-Git/moawatday
 - 프로젝트 루트: package.json이 있는 위치
 - 빌드 명령: npm run build
 - 배포 명령: npm run deploy

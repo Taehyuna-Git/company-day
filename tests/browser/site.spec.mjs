@@ -38,7 +38,7 @@ for (const width of [320, 390, 768, 1280]) {
       await page.locator('header').getByRole('button', { name: /로그인/ }).click();
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByText('기업의 날에 로그인')).toBeVisible();
+      await expect(dialog.getByText('모아왓데이에 로그인')).toBeVisible();
       const box = await dialog.boundingBox();
       expect(box).not.toBeNull();
       expect(box.x).toBeGreaterThanOrEqual(0);

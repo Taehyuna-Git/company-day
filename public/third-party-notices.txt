@@ -1,4 +1,4 @@
-기업의 날 — Browser third-party notices
+모아왓데이 — Browser third-party notices
 Generated from the modules included in app.js.
 
 ============================================================

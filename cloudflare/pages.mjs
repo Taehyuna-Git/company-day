@@ -3,7 +3,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import './build.mjs';
-const base='/company-day';
+const base='/moawatday';
 const origin='https://taehyuna-git.github.io';
 const source=path.resolve('dist/cloudflare/public');
 const output=path.resolve('dist/pages');

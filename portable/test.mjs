@@ -35,7 +35,7 @@ assert.equal((await worker.fetch(new Request('https://example.com/companies/sams
 assert.equal((await worker.fetch(new Request('https://example.com/api/calendar/samsung-display'))).status,404);
 assert.ok(!homeHtml.includes('anniversary-panel'),'Anonymous homepage must not show followed anniversaries');
 assert.equal((homeHtml.match(/class="company-card"/g)||[]).length,3,'Home should show only three companies');
-for(const route of ['/','/anniversaries',...companies.filter((c,i)=>i<8||i%100===0).map(c=>'/companies/'+c.id)]){const r=await worker.fetch(new Request('https://example.com'+route));assert.equal(r.status,200,route);assert.ok((await r.text()).includes('기업의 날'));}
+for(const route of ['/','/anniversaries',...companies.filter((c,i)=>i<8||i%100===0).map(c=>'/companies/'+c.id)]){const r=await worker.fetch(new Request('https://example.com'+route));assert.equal(r.status,200,route);assert.ok((await r.text()).includes('모아왓데이'));}
 assert.equal((await worker.fetch(new Request('https://example.com/no-such-company'))).status,404);
 const establishmentCalendar=await worker.fetch(new Request('https://example.com/api/calendar/krx-001550'));
 assert.equal(establishmentCalendar.status,200);

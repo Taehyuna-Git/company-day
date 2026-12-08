@@ -34,7 +34,7 @@ const send=async(mail:Mail)=>{
   const prepared=await addUnsubscribe(mail,site,async(token_hash,user_id,recipient,kind)=>{const {error}=await admin.from('mail_unsubscribe_tokens').insert({token_hash,user_id,recipient,kind});if(error)throw Error('unsubscribe setup')});
   const {subscription,...content}=prepared;
   const client=transport();
-  try{const result=await client.sendMail({from:{name:'기업의 날',address:username},...content});if(!result.accepted?.length)throw Error('not accepted');return result.messageId}catch(error){console.error('SMTP delivery failure',smtpDiagnostic(error));throw error}finally{client.close()}
+  try{const result=await client.sendMail({from:{name:'모아왓데이',address:username},...content});if(!result.accepted?.length)throw Error('not accepted');return result.messageId}catch(error){console.error('SMTP delivery failure',smtpDiagnostic(error));throw error}finally{client.close()}
 };
 const verificationHandler=createVerificationHandler({site,configured,verifyUser,send,
   reserve:async(user,email,hash,id)=>{await rpc('request_notification_email',{p_user_id:user,p_email:email,p_token_hash:hash,p_request_id:id})},

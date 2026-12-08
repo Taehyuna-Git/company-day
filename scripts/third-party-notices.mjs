@@ -7,7 +7,7 @@ export async function writeBrowserNotices(bundle){
   const relative=normalized.slice(marker+14).split('/');packages.add(relative[0].startsWith('@')?relative.slice(0,2).join('/'):relative[0]);
  }
  if(!packages.has('react')||!packages.has('lucide-react'))throw Error('Browser package inventory unavailable');
- let text='기업의 날 — Browser third-party notices\nGenerated from the modules included in app.js.\n\n';
+ let text='모아왓데이 — Browser third-party notices\nGenerated from the modules included in app.js.\n\n';
  const inventory=[];
  for(const name of [...packages].sort()){
   const dir=path.join('node_modules',name),meta=JSON.parse(await fs.readFile(path.join(dir,'package.json'),'utf8'));
