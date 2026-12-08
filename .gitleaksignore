@@ -1,0 +1,4 @@
+# Reviewed: Supabase explicitly public, browser-safe publishable keys.
+# These fingerprints apply only to the exact historic lines below.
+5b21e6c0ce9c816d7b972b0a98c828e1847f5c94:wrangler.cloudflare.json:generic-api-key:13
+4031b85aee6b83dd887c6258e585159ecb11467e:deployment.public.json:generic-api-key:4

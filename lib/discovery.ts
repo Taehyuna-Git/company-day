@@ -1,7 +1,7 @@
-import {companies} from './companies';
+import {companies,companyMarkets} from './companies';
 export type Discovery = Record<string,string[]>;
 export function createDiscovery():Discovery {
-  return Object.fromEntries(['전체','KOSPI','KOSDAQ','비상장'].map(market=>{
+  return Object.fromEntries(companyMarkets.map(market=>{
     const pool=companies.filter(c=>market==='전체'||c.market===market);
     for(let i=0;i<Math.min(3,pool.length);i++){
       const j=i+Math.floor(Math.random()*(pool.length-i));

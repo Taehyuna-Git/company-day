@@ -1,6 +1,7 @@
 'use client';
 import {useState} from 'react';
 import Link from 'next/link';
+import {CompanyMark} from '../company-mark';
 import {companies,koreaDate,occasion,commemoration} from '@/lib/companies';
 import {useAccount} from '../email-account';
 import {useFollows} from '../follows';
@@ -24,7 +25,7 @@ export default function SavedAnniversaries(){
         const age=year-Number(commemoration(c)!.date.slice(0,4)),milestone=age>0&&age%5===0;
         return <li key={c.id}><Link className={'saved-anniversary-card'+(milestone?' milestone':'')} href={'/companies/'+c.id}>
           <span className="saved-anniversary-date">{Number(commemoration(c)!.date.slice(5,7))}월 {Number(commemoration(c)!.date.slice(8))}일</span>
-          <span className="saved-anniversary-info"><strong>{c.name} ↗</strong><span>{commemoration(c)!.label} · 올해 {age}주년 {milestone&&<b className="milestone-badge">{age}주년 기념</b>}</span>{next.year!==year&&<small>다음 기념일: {next.year}년 · {next.age}주년</small>}</span>
+          <CompanyMark c={c}/><span className="saved-anniversary-info"><strong>{c.name} ↗</strong><span>{commemoration(c)!.label} · 올해 {age}주년 {milestone&&<b className="milestone-badge">{age}주년 기념</b>}</span>{next.year!==year&&<small>다음 기념일: {next.year}년 · {next.age}주년</small>}</span>
           <span className="saved-anniversary-dday">{next.days===0?'D-DAY':'D-'+next.days}</span>
         </Link></li>;
       })}</ul>}

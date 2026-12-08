@@ -15,7 +15,7 @@ assert.equal(cosmecca.founded,'1999-10-05');assert.equal(cosmecca.anniversary,'2
 assert.equal(commemoration(cosmecca).label,'창립기념일');
 assert.equal(commemoration({}),null);
 assert.equal(occasion({founded:'2000-02-29'},new Date('2025-02-28T00:00:00Z')).date,'2025-03-01');
-assert.equal(new Set(companies.map(c=>c.id)).size,2652);
+assert.equal(new Set(companies.map(c=>c.id)).size,2651);
 for(const c of companies){const e=commemoration(c);if(e)assert.ok(c.anniversary?c.source:c.catalogSource,'Missing date provenance: '+c.id)}
 const html=await fs.readFile('dist/cloudflare/public/companies/krx-293940.html','utf8');
 assert.ok(html.includes('설립기념일')&&html.includes('법인 설립일 기준'));

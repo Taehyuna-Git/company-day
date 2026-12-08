@@ -1,5 +1,6 @@
+import {addUnsubscribe,createUnsubscribeHandler} from './unsubscribe.ts';
 import {createClient} from 'npm:@supabase/supabase-js@2.116.0';
-import nodemailer from 'npm:nodemailer@9';
+import nodemailer from 'npm:nodemailer@9.1.1';
 import {createHandler,type Job,type Mail} from './core.ts';
 import {createVerificationHandler} from './verification.ts';
 import {createNewsHandler,normalizeNews,type NewsJob} from './news.ts';
@@ -30,8 +31,10 @@ async function revalidate(job:Job):Promise<Job|null>{
 }
 const verifyUser=async(token:string)=>{const {data,error}=await admin.auth.getUser(token);return !error&&data.user?.email_confirmed_at?data.user.id:null};
 const send=async(mail:Mail)=>{
+  const prepared=await addUnsubscribe(mail,site,async(token_hash,user_id,recipient,kind)=>{const {error}=await admin.from('mail_unsubscribe_tokens').insert({token_hash,user_id,recipient,kind});if(error)throw Error('unsubscribe setup')});
+  const {subscription,...content}=prepared;
   const client=transport();
-  try{const result=await client.sendMail({from:{name:'기업의 날',address:username},...mail});if(!result.accepted?.length)throw Error('not accepted');return result.messageId}catch(error){console.error('SMTP delivery failure',smtpDiagnostic(error));throw error}finally{client.close()}
+  try{const result=await client.sendMail({from:{name:'기업의 날',address:username},...content});if(!result.accepted?.length)throw Error('not accepted');return result.messageId}catch(error){console.error('SMTP delivery failure',smtpDiagnostic(error));throw error}finally{client.close()}
 };
 const verificationHandler=createVerificationHandler({site,configured,verifyUser,send,
   reserve:async(user,email,hash,id)=>{await rpc('request_notification_email',{p_user_id:user,p_email:email,p_token_hash:hash,p_request_id:id})},
@@ -81,4 +84,5 @@ const newsHandler=createNewsHandler({site,configured,enabled:newsEnabled,verifyU
  finish:async(id,status,provider)=>{await rpc('finish_news_mail',{p_id:id,p_status:status,p_provider_id:provider||null})}
 });
 
-Deno.serve(async request=>{try{return await (new URL(request.url).pathname.endsWith('/news')?newsHandler:new URL(request.url).pathname.includes('/email/')?verificationHandler:handler)(request)}catch{return new Response(JSON.stringify({error:'메일 서비스를 잠시 이용할 수 없습니다.'}),{status:503,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':site,'Cache-Control':'no-store'}})}});
+const unsubscribeHandler=createUnsubscribeHandler(site,async(hash,confirm)=>await rpc('use_mail_unsubscribe',{p_hash:hash,p_confirm:confirm}));
+Deno.serve(async request=>{try{return await (new URL(request.url).pathname.endsWith('/email/unsubscribe')?unsubscribeHandler:new URL(request.url).pathname.endsWith('/news')?newsHandler:new URL(request.url).pathname.includes('/email/')?verificationHandler:handler)(request)}catch{return new Response(JSON.stringify({error:'메일 서비스를 잠시 이용할 수 없습니다.'}),{status:503,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':site,'Cache-Control':'no-store'}})}});

@@ -1,6 +1,6 @@
 export type Item={id:string;name:string;date:string;days:number;age:number;basis?:'official'|'incorporation'};
 export type Job={id:string;user_id:string;recipient:string;kind:'test'|'anniversary';payload:{date:string;items:Item[]}};
-export type Mail={to:string;subject:string;text:string;html:string;messageId:string};
+export type Mail={to:string;subject:string;text:string;html:string;messageId:string;subscription?:{userId:string;kind:"news"|"anniversary"}};
 const escape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const itemLabel=(i:Item)=>i.basis==='incorporation'?'설립기념일 · 법인 설립일 기준':'창립기념일';
 export function makeMessage(job:Job,site:string):Mail{
@@ -10,9 +10,9 @@ export function makeMessage(job:Job,site:string):Mail{
   const lines=items.map(i=>`${i.name} · ${itemLabel(i)} · ${i.date} · ${i.age}주년 · ${i.days===0?'오늘':i.days+'일 후'}\n${site}/companies/${encodeURIComponent(i.id)}`);
   const empty='날짜가 확인된 저장 기업이 아직 없어도 테스트 메일은 받을 수 있습니다.';
   const footer=`알림 설정 변경·중지: ${site}/?account=notifications\n창립기념일과 법인 설립일 기준 설립기념일을 구분하며, 한국 시간으로 발송합니다.`;
-  return {to:job.recipient,subject:title,messageId:`<${job.id}@companyday.mail>`,
+  return {subscription:{userId:job.user_id,kind:"anniversary"},to:job.recipient,subject:title,messageId:`<${job.id}@companyday.mail>`,
     text:[intro,...(lines.length?lines:[empty]),footer].join('\n\n'),
-    html:`<div style="max-width:620px;margin:auto;padding:24px;background:#fafaf6;color:#344b40;font-family:Arial,sans-serif;line-height:1.7"><h1 style="font-size:22px">기업의 날</h1><p>${escape(intro)}</p>${items.length?items.map(i=>`<div style="padding:16px;margin:12px 0;border-radius:12px;background:${i.age>0&&i.age%5===0?'#fff0cf':'#edf4e9'}"><strong>${escape(i.name)}</strong> · ${escape(itemLabel(i))} · ${i.age}주년${i.age>0&&i.age%5===0?' 🎉':''}<br>${escape(i.date)} · <b>${i.days===0?'D-DAY':'D-'+i.days}</b><br><a href="${site}/companies/${encodeURIComponent(i.id)}">기업 정보 보기</a></div>`).join(''):`<p>${empty}</p>`}<p style="font-size:12px"><a href="${site}/?account=notifications">알림 설정 변경·중지</a><br>기념일별 날짜 기준 표시 · 한국 시간</p></div>`};
+    html:`<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f5f3;color:#27232a;font-family:Arial,'Malgun Gothic',sans-serif;line-height:1.7"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#ffffff;border:1px solid #dedad7;border-radius:16px"><tr><td style="padding:24px;border-bottom:1px solid #dedad7"><strong style="font-size:18px;color:#552a51">기업의 날</strong></td></tr><tr><td style="padding:24px;font-size:16px;word-break:keep-all;overflow-wrap:anywhere"><h1 style="margin:0 0 16px;font-size:26px;line-height:1.4">다가오는 기업 기념일</h1><p>${escape(intro)}</p>${items.length?items.map(i=>`<div style="padding:16px;margin:12px 0;border-radius:12px;background:#ffffff;border:1px solid #dedad7"><strong>${escape(i.name)}</strong> · ${escape(itemLabel(i))} · ${i.age}주년${i.age>0&&i.age%5===0?' 기념주년':''}<br>${escape(i.date)} · <b style="display:inline-block;padding:4px 10px;background:#ffc260;color:#442712;border-radius:6px">${i.days===0?'D-DAY':'D-'+i.days}</b><br><a style="color:#552a51;text-decoration:underline" href="${site}/companies/${encodeURIComponent(i.id)}">기업 정보 보기</a></div>`).join(''):`<p>${empty}</p>`}<p style="font-size:13px;color:#5f5960"><a style="color:#552a51;text-decoration:underline" href="${site}/?account=notifications">알림 설정 변경·중지</a><br>기념일별 날짜 기준 표시 · 한국 시간</p><!-- companyday-mail-footer --></td></tr></table></td></tr></table>`};
 }
 type Deps={site:string;configured:()=>boolean;enabled:()=>Promise<boolean>;verifyUser:(token:string)=>Promise<string|null>;verifyScheduler:(token:string)=>Promise<boolean>;checkSmtp?:()=>Promise<unknown>;reserve:(user:string|null)=>Promise<Job|null>;revalidate:(job:Job)=>Promise<Job|null>;finish:(id:string,status:string,provider?:string)=>Promise<void>;send:(mail:Mail)=>Promise<string>};
 export function createHandler(d:Deps){
@@ -67,6 +67,32 @@ export function createHandler(d:Deps){
   };
 }
 
+export async function unsubscribeHash(token:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)))).map(n=>n.toString(16).padStart(2,'0')).join('')}
+export async function addUnsubscribe(mail:Mail,site:string,store:(hash:string,user:string,recipient:string,kind:string)=>Promise<void>):Promise<Mail>{
+ if(!mail.subscription)return mail; // Verification/reset messages are transactional.
+ const token=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(n=>n.toString(16).padStart(2,'0')).join('');
+ await store(await unsubscribeHash(token),mail.subscription.userId,mail.to,mail.subscription.kind);
+ const url=site+'/unsubscribe#token='+token;
+ const label=mail.subscription.kind==='news'?'뉴스 이메일 수신거부':'기념일 이메일 수신거부';
+ const contact='운영자: 정태현 (TaeHyuna) · 문의: taehyuna.github@gmail.com';
+ const footer=`<div style="margin-top:24px;padding-top:20px;border-top:1px solid #dedad7;font:13px/1.8 Arial,sans-serif;color:#5f5960"><a href="${url}" style="color:#552a51;text-decoration:underline">${label} · 로그인 없이 중지</a><br>${contact}</div>`;
+ const marker='<!-- companyday-mail-footer -->';
+ return {...mail,text:mail.text+'\n\n'+label+' (로그인 없이): '+url+'\n'+contact,
+ html:mail.html.includes(marker)?mail.html.replace(marker,footer):mail.html+footer};
+}
+type UnsubscribeResult={status:'ready'|'done'|'invalid';kind?:'news'|'anniversary'};
+export function createUnsubscribeHandler(site:string,use:(hash:string,confirm:boolean)=>Promise<UnsubscribeResult>){return async(request:Request)=>{
+ const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':site,'Access-Control-Allow-Headers':'content-type, apikey','Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin'};
+ const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers});
+ if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
+ if(request.method!=='POST')return reply({error:'POST 요청이 필요합니다.'},405);
+ if(request.headers.get('Origin')!==site)return reply({error:'허용되지 않은 요청입니다.'},403);
+ let data:{token?:string;action?:string};
+ try{const text=await request.text();if(text.length>1024)return reply({error:'요청이 너무 큽니다.'},413);data=JSON.parse(text)}catch{return reply({error:'잘못된 요청입니다.'},400)}
+ if(!data||!['status','unsubscribe'].includes(data.action||'')||typeof data.token!=='string'||!/^[a-f0-9]{64}$/.test(data.token))return reply({status:'invalid'},400);
+ try{return reply(await use(await unsubscribeHash(data.token),data.action==='unsubscribe'))}catch{return reply({error:'처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'},503)}
+};}
+
 export type NewsItem={companyId:string;company:string;title:string;url:string;source:string;publishedAt:string;fingerprint:string;important:boolean;reason:string};
 export type NewsJob={id:string;user_id:string;recipient:string;payload:{date:string;items:NewsItem[]}};
 const newsEscape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
@@ -99,8 +125,8 @@ export function makeNewsMessage(job:NewsJob,site:string):Mail{
   const intro='저장한 기업의 최근 72시간 뉴스 중 아직 보내지 않은 소식을 모았습니다.';
   const note='중요 후보는 기사 제목의 키워드로 분류합니다. AI 요약이나 사실 검증 결과가 아니므로 원문을 확인해 주세요.';
   const text=[intro,...job.payload.items.map(i=>`${i.important?'[중요 후보 · '+i.reason+'] ':''}${i.company}\n${i.title}\n${i.source} · ${i.publishedAt.slice(0,10)}\n${i.url}`),note,`수신 설정 변경·중지: ${site}/?account=notifications`].join('\n\n');
-  const html=`<div style="max-width:640px;margin:auto;padding:24px;background:#fafaf6;color:#344b40;font-family:Arial,sans-serif;line-height:1.7"><h1 style="font-size:22px">오늘의 관심 기업 소식</h1><p>${intro}</p>${job.payload.items.map(i=>`<div style="padding:18px;margin:14px 0;border-radius:14px;background:${i.important?'#fff0ee':'#edf4e9'}">${i.important?`<strong style="color:#a83f35">중요 후보 · ${newsEscape(i.reason)}</strong><br>`:''}<small>${newsEscape(i.company)}</small><h2 style="font-size:17px;margin:8px 0"><a style="color:#344b40" href="${newsEscape(i.url)}">${newsEscape(i.title)}</a></h2><small>${newsEscape(i.source)} · ${new Date(i.publishedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</small><br><a href="${newsEscape(i.url)}">기사 원문 보기 ↗</a></div>`).join('')}<p style="font-size:12px">${note}</p><p style="font-size:12px">최대 15건 · 원문 링크 제공 · Google 뉴스 피드<br><a href="${site}/?account=notifications">뉴스 이메일 설정·수신 중지</a></p></div>`;
-  return {to:job.recipient,subject,text,html,messageId:`<${job.id}@companyday.news>`};
+  const html=`<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f5f3;color:#27232a;font-family:Arial,'Malgun Gothic',sans-serif;line-height:1.7"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#ffffff;border:1px solid #dedad7;border-radius:16px"><tr><td style="padding:24px;border-bottom:1px solid #dedad7"><strong style="font-size:18px;color:#552a51">기업의 날</strong></td></tr><tr><td style="padding:24px;font-size:16px;word-break:keep-all;overflow-wrap:anywhere"><h1 style="margin:0 0 16px;font-size:26px;line-height:1.4">오늘의 관심 기업 소식</h1><p>${intro}</p>${job.payload.items.map(i=>`<div style="padding:18px;margin:14px 0;border-radius:14px;background:#ffffff;border:1px solid #dedad7">${i.important?`<strong style="color:#a23d21">중요 후보 · ${newsEscape(i.reason)}</strong><br>`:''}<small>${newsEscape(i.company)}</small><h2 style="font-size:17px;margin:8px 0"><a style="color:#27232a" href="${newsEscape(i.url)}">${newsEscape(i.title)}</a></h2><small>${newsEscape(i.source)} · ${new Date(i.publishedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</small><br><a style="color:#552a51;text-decoration:underline" href="${newsEscape(i.url)}">기사 원문 보기 ↗</a></div>`).join('')}<p style="font-size:13px;color:#5f5960">${note}</p><p style="font-size:13px;color:#5f5960">최대 15건 · 원문 링크 제공 · Google 뉴스 피드<br><a style="color:#552a51;text-decoration:underline" href="${site}/?account=notifications">뉴스 이메일 설정·수신 중지</a></p><!-- companyday-mail-footer --></td></tr></table></td></tr></table>`;
+  return {subscription:{userId:job.user_id,kind:"news"},to:job.recipient,subject,text,html,messageId:`<${job.id}@companyday.news>`};
 }
 type NewsDeps={site:string;configured:()=>boolean;enabled:()=>Promise<boolean>;verifyUser:(token:string)=>Promise<string|null>;verifyScheduler:(token:string)=>Promise<boolean>;collect:(user:string|null)=>Promise<void>;preview:(user:string)=>Promise<unknown>;reserve:()=>Promise<NewsJob|null>;revalidate:(job:NewsJob)=>Promise<NewsJob|null>;send:(mail:Mail)=>Promise<string>;finish:(id:string,status:string,provider?:string)=>Promise<void>};
 export function createNewsHandler(d:NewsDeps){return async(request:Request)=>{
@@ -172,7 +198,7 @@ export function createVerificationHandler(d:VerificationDeps){return async(reque
   const intro='알림을 받을 이메일 변경을 요청하셨습니다. 아래 버튼을 누르면 로그인 없이 이 이메일의 인증이 완료됩니다.';
   const footer='링크는 30분 동안 한 번만 사용할 수 있습니다. 새 인증 메일을 요청하면 이전 링크는 사용할 수 없습니다. 인증 전까지 기존 알림 이메일은 유지됩니다. 직접 요청하지 않았다면 이 메일을 무시해 주세요.';
   let provider:string;
-  try{provider=await d.send({to:email,subject:'[기업의 날] 알림 이메일 주소를 확인해 주세요',messageId:`<${id}@companyday.mail>`,text:`${intro}\n\n${link.href}\n\n${footer}`,html:`<div style="max-width:580px;margin:auto;padding:28px;background:#fafaf6;color:#344b40;font-family:Arial,sans-serif;line-height:1.8"><h1 style="font-size:22px">알림 이메일 확인</h1><p>${intro}</p><p><a href="${link.href}" style="display:inline-block;padding:12px 20px;border-radius:12px;background:#dceadc;color:#294634">알림 이메일 인증하기</a></p><p style="font-size:13px">${footer}</p></div>`})}
+  try{provider=await d.send({to:email,subject:'[기업의 날] 알림 이메일 주소를 확인해 주세요',messageId:`<${id}@companyday.mail>`,text:`${intro}\n\n${link.href}\n\n${footer}`,html:`<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f5f3;color:#27232a;font-family:Arial,'Malgun Gothic',sans-serif;line-height:1.7"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#ffffff;border:1px solid #dedad7;border-radius:16px"><tr><td style="padding:24px;border-bottom:1px solid #dedad7"><strong style="font-size:18px;color:#552a51">기업의 날</strong></td></tr><tr><td style="padding:24px;font-size:16px;word-break:keep-all;overflow-wrap:anywhere"><h1 style="margin:0 0 16px;font-size:26px;line-height:1.4">알림 이메일 확인</h1><p>${intro}</p><p><a href="${link.href}" style="display:inline-block;padding:12px 20px;border-radius:12px;background:#552a51;color:#ffffff">알림 이메일 인증하기</a></p><p style="font-size:13px">${footer}</p><!-- companyday-mail-footer --></td></tr></table></td></tr></table>`})}
   catch(error){
     if((error as {code?:string})?.code==='EAUTH'){await d.finish(id,'failed');return reply({error:'발송 계정 연결 문제로 메일을 보내지 못했습니다. 기존 알림 이메일은 유지됩니다.'},502)}
     // Keep the reservation after an ambiguous SMTP response. Never retry automatically.
@@ -184,7 +210,7 @@ export function createVerificationHandler(d:VerificationDeps){return async(reque
 }}
 
 import {createClient} from 'npm:@supabase/supabase-js@2.116.0';
-import nodemailer from 'npm:nodemailer@9';
+import nodemailer from 'npm:nodemailer@9.1.1';
 
 const site='https://company-day-kr.taehyuna-github.workers.dev';
 const admin=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -212,8 +238,10 @@ async function revalidate(job:Job):Promise<Job|null>{
 }
 const verifyUser=async(token:string)=>{const {data,error}=await admin.auth.getUser(token);return !error&&data.user?.email_confirmed_at?data.user.id:null};
 const send=async(mail:Mail)=>{
+  const prepared=await addUnsubscribe(mail,site,async(token_hash,user_id,recipient,kind)=>{const {error}=await admin.from('mail_unsubscribe_tokens').insert({token_hash,user_id,recipient,kind});if(error)throw Error('unsubscribe setup')});
+  const {subscription,...content}=prepared;
   const client=transport();
-  try{const result=await client.sendMail({from:{name:'기업의 날',address:username},...mail});if(!result.accepted?.length)throw Error('not accepted');return result.messageId}catch(error){console.error('SMTP delivery failure',smtpDiagnostic(error));throw error}finally{client.close()}
+  try{const result=await client.sendMail({from:{name:'기업의 날',address:username},...content});if(!result.accepted?.length)throw Error('not accepted');return result.messageId}catch(error){console.error('SMTP delivery failure',smtpDiagnostic(error));throw error}finally{client.close()}
 };
 const verificationHandler=createVerificationHandler({site,configured,verifyUser,send,
   reserve:async(user,email,hash,id)=>{await rpc('request_notification_email',{p_user_id:user,p_email:email,p_token_hash:hash,p_request_id:id})},
@@ -263,4 +291,5 @@ const newsHandler=createNewsHandler({site,configured,enabled:newsEnabled,verifyU
  finish:async(id,status,provider)=>{await rpc('finish_news_mail',{p_id:id,p_status:status,p_provider_id:provider||null})}
 });
 
-Deno.serve(async request=>{try{return await (new URL(request.url).pathname.endsWith('/news')?newsHandler:new URL(request.url).pathname.includes('/email/')?verificationHandler:handler)(request)}catch{return new Response(JSON.stringify({error:'메일 서비스를 잠시 이용할 수 없습니다.'}),{status:503,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':site,'Cache-Control':'no-store'}})}});
+const unsubscribeHandler=createUnsubscribeHandler(site,async(hash,confirm)=>await rpc('use_mail_unsubscribe',{p_hash:hash,p_confirm:confirm}));
+Deno.serve(async request=>{try{return await (new URL(request.url).pathname.endsWith('/email/unsubscribe')?unsubscribeHandler:new URL(request.url).pathname.endsWith('/news')?newsHandler:new URL(request.url).pathname.includes('/email/')?verificationHandler:handler)(request)}catch{return new Response(JSON.stringify({error:'메일 서비스를 잠시 이용할 수 없습니다.'}),{status:503,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':site,'Cache-Control':'no-store'}})}});

@@ -21,16 +21,16 @@ let input=await fs.readFile('lib/companies.ts','utf8');
 for(const [name,file] of [['listed','listed-companies.json'],['catalogMeta','catalog-meta.json'],['officialLinks','official-links.json'],['curated','curated-overrides.json']])input=input.replace(`import ${name} from './${file}';`,`const ${name}=${await fs.readFile('lib/'+file,'utf8')};`);
 const module=ts.transpileModule(input,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const {companies,commemoration}=await import('data:text/javascript;base64,'+Buffer.from(module).toString('base64'));
-const routes=['/','/anniversaries',...companies.map(c=>'/companies/'+c.id)];
+const routes=['/','/anniversaries','/privacy','/terms','/cookies','/rights','/licenses',...companies.map(c=>'/companies/'+c.id)];
 const assetVersion=createHash('sha256').update(await fs.readFile('portable/generated/client.txt')).update(await fs.readFile('portable/generated/style.txt')).digest('hex').slice(0,16);
 const escape=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 async function write(file,body){const target=path.join(output,file);await fs.mkdir(path.dirname(target),{recursive:true});await fs.writeFile(target,body);}
-for(const route of [...routes,'/not-found']) {
+for(const route of [...routes,'/unsubscribe','/not-found']) {
   const response=await worker.fetch(new Request('https://build.invalid'+route));
   let html=await response.text();
   html=html.replace('<div id="root"','<div id="root" data-deployment="cloudflare"').replace('ChatGPT 로그인 지원','소셜 로그인 연결 준비 중');
   html=html.replace(/(app\.js|style\.css)"/g,`$1?v=${assetVersion}"`);
-  if(response.status===200)html=html.replace('name="robots" content="noindex,nofollow"','name="robots" content="index,follow"');
+  if(response.status===200&&route!=='/unsubscribe')html=html.replace('name="robots" content="noindex,nofollow"','name="robots" content="index,follow"');
   if(origin&&response.status===200)html=html.replace('</head>',`<link rel="canonical" href="${escape(origin+route)}"></head>`);
   await write(route==='/not-found'?'404.html':route==='/'?'index.html':route.slice(1)+'.html',html);
 }
@@ -39,13 +39,18 @@ for(const c of companies.filter(c=>commemoration(c))) {
   if(r.status!==200)throw new Error('Calendar build failed: '+c.id);
   await write('api/calendar/'+c.id,await r.text());
 }
+await fs.cp('public/company-logos',path.join(output,'company-logos'),{recursive:true});
+await write('yearbook-cover.svg',await fs.readFile('public/yearbook-cover.svg'));
+await write('third-party-notices.txt',await fs.readFile('public/third-party-notices.txt'));
 await write('app.js',await fs.readFile('portable/generated/client.txt'));
 await write('style.css',await fs.readFile('portable/generated/style.txt'));
 await write('robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\n'+(origin?'Sitemap: '+origin+'/sitemap.xml\n':''));
 if(origin)await write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+routes.map(route=>'<url><loc>'+escape(origin+route)+'</loc></url>').join('')+'</urlset>');
 await write('_headers',`/*
   X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ${authOrigin}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
 /app.js

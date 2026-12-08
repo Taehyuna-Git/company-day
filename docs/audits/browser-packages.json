@@ -1,0 +1,212 @@
+[
+  {
+    "name": "@astryxdesign/core",
+    "version": "0.7.16",
+    "license": "MIT"
+  },
+  {
+    "name": "@astryxdesign/theme-neutral",
+    "version": "0.7.16",
+    "license": "MIT"
+  },
+  {
+    "name": "@base-ui/react",
+    "version": "1.7.0",
+    "license": "MIT"
+  },
+  {
+    "name": "@base-ui/utils",
+    "version": "0.3.2",
+    "license": "MIT"
+  },
+  {
+    "name": "@floating-ui/utils",
+    "version": "0.2.12",
+    "license": "MIT"
+  },
+  {
+    "name": "@formatjs/fast-memoize",
+    "version": "2.2.7",
+    "license": "MIT"
+  },
+  {
+    "name": "@formatjs/icu-messageformat-parser",
+    "version": "2.11.4",
+    "license": "MIT"
+  },
+  {
+    "name": "@formatjs/icu-skeleton-parser",
+    "version": "1.8.16",
+    "license": "MIT"
+  },
+  {
+    "name": "@number-flow/react",
+    "version": "0.6.2",
+    "license": "MIT"
+  },
+  {
+    "name": "@stylexjs/stylex",
+    "version": "0.19.2",
+    "license": "MIT"
+  },
+  {
+    "name": "@supabase/auth-js",
+    "version": "2.116.0",
+    "license": "MIT"
+  },
+  {
+    "name": "@supabase/functions-js",
+    "version": "2.116.0",
+    "license": "MIT"
+  },
+  {
+    "name": "@supabase/phoenix",
+    "version": "0.4.5",
+    "license": "MIT"
+  },
+  {
+    "name": "@supabase/postgrest-js",
+    "version": "2.116.0",
+    "license": "MIT"
+  },
+  {
+    "name": "@supabase/realtime-js",
+    "version": "2.116.0",
+    "license": "MIT"
+  },
+  {
+    "name": "@supabase/storage-js",
+    "version": "2.116.0",
+    "license": "MIT"
+  },
+  {
+    "name": "@supabase/supabase-js",
+    "version": "2.116.0",
+    "license": "MIT"
+  },
+  {
+    "name": "animejs",
+    "version": "4.5.0",
+    "license": "MIT"
+  },
+  {
+    "name": "class-variance-authority",
+    "version": "0.7.1",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "clsx",
+    "version": "2.1.1",
+    "license": "MIT"
+  },
+  {
+    "name": "d3-array",
+    "version": "3.2.5",
+    "license": "ISC"
+  },
+  {
+    "name": "d3-color",
+    "version": "3.1.0",
+    "license": "ISC"
+  },
+  {
+    "name": "d3-format",
+    "version": "3.1.2",
+    "license": "ISC"
+  },
+  {
+    "name": "d3-interpolate",
+    "version": "3.0.1",
+    "license": "ISC"
+  },
+  {
+    "name": "d3-path",
+    "version": "3.1.1",
+    "license": "ISC"
+  },
+  {
+    "name": "d3-scale",
+    "version": "4.0.3",
+    "license": "ISC"
+  },
+  {
+    "name": "d3-shape",
+    "version": "3.2.1",
+    "license": "ISC"
+  },
+  {
+    "name": "esm-env",
+    "version": "1.2.2",
+    "license": "MIT"
+  },
+  {
+    "name": "framer-motion",
+    "version": "14.9.1",
+    "license": "MIT"
+  },
+  {
+    "name": "iceberg-js",
+    "version": "0.8.1",
+    "license": "MIT"
+  },
+  {
+    "name": "intl-messageformat",
+    "version": "10.7.18",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "name": "lucide-react",
+    "version": "1.31.0",
+    "license": "ISC"
+  },
+  {
+    "name": "motion",
+    "version": "14.9.1",
+    "license": "MIT"
+  },
+  {
+    "name": "motion-dom",
+    "version": "14.9.1",
+    "license": "MIT"
+  },
+  {
+    "name": "motion-utils",
+    "version": "14.7.0",
+    "license": "MIT"
+  },
+  {
+    "name": "number-flow",
+    "version": "0.6.2",
+    "license": "MIT"
+  },
+  {
+    "name": "react",
+    "version": "19.3.1",
+    "license": "MIT"
+  },
+  {
+    "name": "react-dom",
+    "version": "19.3.1",
+    "license": "MIT"
+  },
+  {
+    "name": "scheduler",
+    "version": "0.28.0",
+    "license": "MIT"
+  },
+  {
+    "name": "tailwind-merge",
+    "version": "3.6.0",
+    "license": "MIT"
+  },
+  {
+    "name": "tslib",
+    "version": "2.8.1",
+    "license": "0BSD"
+  },
+  {
+    "name": "use-sync-external-store",
+    "version": "1.6.0",
+    "license": "MIT"
+  }
+]

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import worker from '../dist/cloudflare/runtime/worker.js';
 const root='dist/cloudflare/public/';
 const info=JSON.parse(await fs.readFile('dist/cloudflare/build-info.json','utf8'));
-assert.equal(info.companies,2652);
-assert.equal(info.pages,2654);
+assert.equal(info.companies,2651);
+assert.equal(info.pages,2658);
 const home=await fs.readFile(root+'index.html','utf8');
 assert.equal((home.match(/class="company-card"/g)||[]).length,3);
 assert.ok(home.includes('data-deployment="cloudflare"'));
@@ -12,13 +12,25 @@ assert.ok(home.includes('content="index,follow"'));
 assert.ok(!home.includes('anniversary-panel'));
 assert.ok(!home.includes('ChatGPT 로그인 지원'));
 const paths=await fs.readdir(root+'companies');
-assert.equal(paths.length,2652);
+assert.equal(paths.length,2651);
+assert.ok(!paths.includes('samsung-display.html'));
+await assert.rejects(fs.access(root+'api/calendar/samsung-display'),{code:'ENOENT'});
+const logoSources=JSON.parse(await fs.readFile('docs/audits/company-logo-sources.json','utf8'));
+const usedLogoKeys=new Set();
 for(const path of paths) {
   const html=await fs.readFile(root+'companies/'+path,'utf8');
   assert.ok(html.includes('content="index,follow"'),path);
   assert.ok(html.includes('대표이사'),path);
   assert.ok(!html.includes('build.invalid'),path);
+  const logo=html.match(/src="\/company-logos\/([\w-]+)\.webp"/);
+  assert.ok(logo && Object.hasOwn(logoSources,logo[1]),'Missing company logo source: '+path);
+  const key=logo[1];
+  assert.equal(usedLogoKeys.has(key),false,'Reused company identifier: '+path);
+  usedLogoKeys.add(key);
+  const asset=await fs.readFile(root+'company-logos/'+key+'.webp');
+  assert.equal(asset.toString('ascii',8,12),'WEBP',path);
 }
+assert.deepEqual([...usedLogoKeys].sort(),Object.keys(logoSources).filter(key=>key!=='samsung-display').sort());
 const css=await fs.readFile(root+'style.css','utf8');
 assert.ok(css.includes('.company-card'));
 assert.ok(!css.startsWith('export default'));
@@ -38,8 +50,9 @@ assert.equal((await worker.fetch(new Request('https://test.workers.dev/missing')
 assert.equal(await (await worker.fetch(new Request('https://test.workers.dev/api/session',{method:'HEAD'}),env)).text(),'');
 if(info.origin) {
   const sitemap=await fs.readFile(root+'sitemap.xml','utf8');
-  assert.equal((sitemap.match(/<loc>/g)||[]).length,2654);
+  assert.equal((sitemap.match(/<loc>/g)||[]).length,2658);
+  assert.ok(!sitemap.includes('/companies/samsung-display'));
   assert.ok(sitemap.includes(info.origin+'/companies/samsung-electronics'));
   assert.ok(home.includes('rel="canonical"'));
 }
-console.log('PASS: 2652 company pages, public SEO, assets, calendar, anonymous home, forged identity rejected, methods and 404.');
+console.log('PASS: 2651 company pages, public SEO, assets, calendar, anonymous home, forged identity rejected, methods and 404.');

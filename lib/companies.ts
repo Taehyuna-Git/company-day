@@ -16,10 +16,12 @@ const featuredCompanies:Company[] = [
 ];
 const codes:Record<string,string>={'samsung-electronics':'005930','samsung-sdi':'006400',naver:'035420',kakao:'035720','hyundai-motor':'005380','sk-hynix':'000660','ecopro-bm':'247540'};
 const featuredCodes=new Set(Object.values(codes));
-const catalog:Company[]=[...featuredCompanies.map(c=>{const r=listed.find(r=>r.stockCode===codes[c.id]);return r?{...r,...c,stockCode:r.stockCode,ceo:r.ceo||c.ceo,address:r.address||c.address,phone:r.phone||c.phone,founded:r.founded||c.founded,listedOn:r.listedOn,catalogSource:r.catalogSource,verifiedAt:r.verifiedAt}:c}),...listed.filter(r=>!featuredCodes.has(r.stockCode))];
+const hiddenCompanyIds=new Set(['samsung-display']);
+const catalog:Company[]=[...featuredCompanies.map(c=>{const r=listed.find(r=>r.stockCode===codes[c.id]);return r?{...r,...c,stockCode:r.stockCode,ceo:r.ceo||c.ceo,address:r.address||c.address,phone:r.phone||c.phone,founded:r.founded||c.founded,listedOn:r.listedOn,catalogSource:r.catalogSource,verifiedAt:r.verifiedAt}:c}),...listed.filter(r=>!featuredCodes.has(r.stockCode))].filter(c=>!hiddenCompanyIds.has(c.id));
 const linkOverrides:Record<string,Partial<Company>>=officialLinks;
 const curatedOverrides:Record<string,Partial<Company>>=curated;
 export const companies:Company[]=catalog.map(c=>{const links=linkOverrides[c.stockCode||'']||{};return {...c,products:listed.find(r=>r.stockCode===c.stockCode)?.summary,...links,sns:c.sns?.length?c.sns:links.sns,careers:c.careers||links.careers,...(curatedOverrides[c.stockCode||c.id]||{})}});
+export const companyMarkets=['전체',...new Set(companies.map(c=>c.market))];
 export const initials=(s:string)=>Array.from(s).map(c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(n/588)]:c.toLowerCase()}).join('');
 const keyMap:Record<string,string>={r:'ㄱ',s:'ㄴ',e:'ㄷ',f:'ㄹ',a:'ㅁ',q:'ㅂ',t:'ㅅ',d:'ㅇ',w:'ㅈ',c:'ㅊ',z:'ㅋ',x:'ㅌ',v:'ㅍ',g:'ㅎ',k:'ㅏ',o:'ㅐ',i:'ㅑ',j:'ㅓ',p:'ㅔ',u:'ㅕ',h:'ㅗ',y:'ㅛ',n:'ㅜ',b:'ㅠ',m:'ㅡ',l:'ㅣ'};
 const compact=(s:string)=>s.toLowerCase().replace(/\s/g,'');

@@ -7,6 +7,13 @@
   "compatibility_date": "2026-06-01",
   "workers_dev": true,
   "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    }
+  },
   "vars": {
     "PUBLIC_SITE_URL": "https://company-day-kr.taehyuna-github.workers.dev",
     "SUPABASE_URL": "https://gnnrlkxplhwyqufoapuv.supabase.co",

@@ -10,3 +10,9 @@ portable/generated/
 .wrangler/
 local-backups/
 RESUME*.md
+test-results/
+playwright-report/
+.quality-reports/
+.tools/
+.agents/skills/impeccable/scripts/bin/
+.codex/

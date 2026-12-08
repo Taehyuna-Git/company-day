@@ -7,10 +7,10 @@ const src=ts.transpileModule(input,{compilerOptions:{target:ts.ScriptTarget.ES20
 const{companies,matches,occasion}=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
 assert.equal(companies.find(c=>c.stockCode==='017670').anniversary,'1984-03-29');
 assert.notEqual(companies.find(c=>c.stockCode==='017670').founded,'1984-03-29','Keep legal incorporation separate from anniversary');
-assert.equal(companies.find(c=>c.id==='samsung-display').anniversary,'2012-07-01');
+assert.equal(companies.some(c=>c.id==='samsung-display'),false);
 for(const c of companies.filter(c=>c.anniversary)){assert.ok(c.source);assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(c.anniversary));}
 for(const query of ['삼성','ㅅㅅ','samsung','tkatjd'])assert.ok(companies.filter(c=>matches(c,query)).some(c=>c.id==='samsung-electronics'),query);
-assert.equal(companies.length,2652);
+assert.equal(companies.length,2651);
 assert.equal(companies.filter(c=>c.market==='KOSPI').length,832);
 assert.equal(companies.filter(c=>c.market==='KOSDAQ').length,1819);
 assert.equal(new Set(companies.map(c=>c.id)).size,companies.length);
@@ -31,7 +31,8 @@ const homeHtml=await (await worker.fetch(new Request('https://example.com/'))).t
 const chobiHtml=await (await worker.fetch(new Request('https://example.com/companies/krx-001550'))).text();
 assert.ok(chobiHtml.includes('올해 설립주년')&&chobiHtml.includes('법인 설립일 기준'));
 assert.ok(chobiHtml.includes('<dt>창립기념일</dt><dd>정보 수집 중</dd>'));
-assert.equal((await worker.fetch(new Request('https://example.com/api/calendar/samsung-display'))).status,200);
+assert.equal((await worker.fetch(new Request('https://example.com/companies/samsung-display'))).status,404);
+assert.equal((await worker.fetch(new Request('https://example.com/api/calendar/samsung-display'))).status,404);
 assert.ok(!homeHtml.includes('anniversary-panel'),'Anonymous homepage must not show followed anniversaries');
 assert.equal((homeHtml.match(/class="company-card"/g)||[]).length,3,'Home should show only three companies');
 for(const route of ['/','/anniversaries',...companies.filter((c,i)=>i<8||i%100===0).map(c=>'/companies/'+c.id)]){const r=await worker.fetch(new Request('https://example.com'+route));assert.equal(r.status,200,route);assert.ok((await r.text()).includes('기업의 날'));}
@@ -40,7 +41,9 @@ const establishmentCalendar=await worker.fetch(new Request('https://example.com/
 assert.equal(establishmentCalendar.status,200);
 assert.ok((await establishmentCalendar.text()).includes('설립기념일'));
 assert.equal((await worker.fetch(new Request('https://example.com/api/calendar/krx-950210'))).status,200);
-const cal=await worker.fetch(new Request('https://example.com/api/calendar/samsung-electronics'));assert.equal(cal.status,200);const ics=await cal.text();assert.ok(ics.includes('RRULE:FREQ=YEARLY'));assert.ok(ics.includes('DTSTART;VALUE=DATE:20261101'));assert.ok(ics.includes('DTEND;VALUE=DATE:20261102'));
+const koreaToday=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const calendarYear=Number(koreaToday.slice(0,4))+(koreaToday.slice(5)>'11-01'?1:0);
+const cal=await worker.fetch(new Request('https://example.com/api/calendar/samsung-electronics'));assert.equal(cal.status,200);const ics=await cal.text();assert.ok(ics.includes('RRULE:FREQ=YEARLY'));assert.ok(ics.includes('DTSTART;VALUE=DATE:'+calendarYear+'1101'));assert.ok(ics.includes('DTEND;VALUE=DATE:'+calendarYear+'1102'));
 assert.equal((await worker.fetch(new Request('https://example.com/',{method:'POST'}))).status,405);
 console.log('PASS: Korean/initials/English/keyboard search, timezone/year rollover, 10 rendered routes, calendar, 404, method restrictions.');
 const anonymous=await worker.fetch(new Request('https://example.com/api/session'));
